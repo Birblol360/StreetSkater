@@ -1,3 +1,4 @@
+boolean menu = true;
 int score = 0;
 boolean passed = false;
 boolean gameOver = false;
@@ -11,6 +12,22 @@ void setup() {
 }
 
 void draw() {
+  if (menu) {
+  background(245, 170, 140);
+
+  fill(50);
+  textAlign(CENTER);
+  textSize(45);
+  text("STREET SKATER", width/2, 150);
+
+  textSize(20);
+  text("Press ENTER to Start", width/2, 220);
+
+  textSize(15);
+  text("SPACE to jump over obstacles", width/2, 260);
+
+  return;
+}
   // Sunset sky
   background(235, 175, 145);
 
@@ -78,6 +95,10 @@ text("Press R to Restart", width/2, height/2 + 40);
 }
 }
 void keyPressed() {
+  if (menu && key == ENTER) {
+  menu = false;
+  return;
+}
   if (key == ' ' && !gameOver) {
     player.jump();
   }
