@@ -1,6 +1,9 @@
+Skater player;
+
 void setup() {
   size(600, 400);
   frameRate(60);
+  player = new Skater(120, 320);
 }
 
 void draw() {
@@ -28,4 +31,11 @@ void draw() {
   // Pavement
   fill(180);
   rect(0, 320, 600, 5);
+  player.update();
+player.display();
+}
+void keyPressed() {
+  if (key == ' ') {
+    player.jump();
+  }
 }
