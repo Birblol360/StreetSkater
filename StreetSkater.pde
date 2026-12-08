@@ -1,14 +1,18 @@
+boolean gameWon = false;
 boolean menu = true;
 int score = 0;
 boolean passed = false;
 boolean gameOver = false;
 Skater player;
-Obstacle obstacle;
+ArrayList<Obstacle> obstacles = new ArrayList<Obstacle>();
 void setup() {
   size(600, 400);
   frameRate(60);
   player = new Skater(120, 320);
-  obstacle = new Obstacle(650);
+  // Create three obstacles with space between
+obstacles.add(new Obstacle(650));
+obstacles.add(new Obstacle(1000));
+obstacles.add(new Obstacle(1350));
 }
 
 void draw() {
@@ -54,61 +58,82 @@ void draw() {
   rect(0, 320, 600, 5);
   player.update();
 player.display();
-obstacle.update();
-obstacle.display();
-// Increase score when passing an obstacle
-if (obstacle.x + obstacle.w < player.position.x - 25 && !passed) {
-  score++;
-  passed = true;
+// Update every obstacle in the ArrayList
+for (Obstacle obstacle : obstacles) {
+  obstacle.update();
+  obstacle.display();
+
+  // Check if the player hits an obstacle
+  if (player.position.x + 25 > obstacle.x &&
+      player.position.x - 25 < obstacle.x + obstacle.w &&
+      player.position.y > obstacle.y &&
+      player.position.y - 75 < obstacle.y + obstacle.h) {
+    gameOver = true;
+  }
+
+  // Award a point for passing an obstacle
+  if (obstacle.x + obstacle.w < player.position.x - 25 &&
+      !obstacle.passed && !gameOver) {
+    score++;
+    obstacle.passed = true;
+  }
 }
 
-// Reset when the obstacle respawns
-if (obstacle.x > player.position.x) {
-  passed = false;
+// Win after passing 50 obstacles
+if (score >= 50 && !gameOver) {
+  gameWon = true;
 }
-
 // Display score
 fill(255);
 textAlign(LEFT);
 textSize(24);
-text("Score: " + score, 20, 35);
-// Check collision
-if (player.position.x + 25 > obstacle.x &&
-    player.position.x - 25 < obstacle.x + obstacle.w &&
-    player.position.y > obstacle.y &&
-    player.position.y - 75 < obstacle.y + obstacle.h) {
-  gameOver = true;
-}
+// Progress bar background
+fill(50);
+rect(20, 20, 200, 15);
 
-// Game over screen
-if (gameOver) {
+// Progress towards 50 obstacles
+fill(50, 200, 100);
+rect(20, 20, map(score, 0, 50, 0, 200), 15);
+// Game over or victory screen
+if (gameOver || gameWon) {
   fill(0, 180);
   rect(0, 0, width, height);
-
   fill(255);
   textAlign(CENTER);
   textSize(40);
-  text("GAME OVER", width/2, height/2);
-textSize(18);
-text("Press R to Restart", width/2, height/2 + 40);
+  if (gameWon) {
+    text("YOU WIN!", width/2, height/2);
+  } else {
+    text("GAME OVER", width/2, height/2);
+  }
   noLoop();
 }
 }
 void keyPressed() {
+  // Start the game
   if (menu && key == ENTER) {
-  menu = false;
-  return;
-}
-  if (key == ' ' && !gameOver) {
+    menu = false;
+    return;
+  }
+
+  // Jump during gameplay
+  if (key == ' ' && !menu && !gameOver && !gameWon) {
     player.jump();
   }
 
-  if ((key == 'r' || key == 'R') && gameOver) {
+  // Restart after winning or losing
+  if ((key == 'r' || key == 'R') && (gameOver || gameWon)) {
     player = new Skater(120, 320);
-    obstacle = new Obstacle(650);
+
+    // Reset all obstacles
+    obstacles.clear();
+    obstacles.add(new Obstacle(650));
+    obstacles.add(new Obstacle(1000));
+    obstacles.add(new Obstacle(1350));
+
     score = 0;
-    passed = false;
     gameOver = false;
+    gameWon = false;
     loop();
   }
 }
